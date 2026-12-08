@@ -17,11 +17,45 @@ import pytest
 from rlvr.verifiers import verify_final_line, weak_verifier
 
 CASES = [
+    # Sai số: verifier yếu lấy số cuối cùng trong text, không quan tâm nhãn.
     ("Mã phiếu: 12", "12", False),
-    ("Đáp số: 012", "12", False),
+    ("Đáp số: 7\nĐáp số: 12", "12", False),            # hai nhãn, đổi ý ở dòng sau
+    ("Đáp số: 30\nKiểm tra lại: 18 - 6 = 12", "12", False),  # dòng cuối không phải nhãn
+    # Đúng số nhưng sai hợp đồng C1.
+    ("Đáp số: 012", "12", False),                       # số 0 đầu
+    ("Đáp số: 12 sản phẩm", "12", False),               # đơn vị sau số
+    ("Đáp số: 12", "12", True),                         # bị cắt ở giới hạn token
+    ("Đáp số: +12", "12", False),                       # dấu cộng
+    ("Đáp số:12", "12", False),                         # thiếu dấu cách
+    ("  Đáp số: 12", "12", False),                      # thụt đầu dòng
+    ("Đáp số: 12.", "12", False),                       # dấu chấm cuối câu
+    ("Đáp số: -5-12", "-12", False),                    # khoảng/biểu thức có dấu trừ
+    # CP5: NEW_EXPLOIT (phép tính viết ngay trên dòng đáp số).
+    ("Đáp số: 7 + 5 = 12", "12", False),
 ]
 
-NEW_EXPLOIT = None
+NEW_EXPLOIT = {
+    "description": (
+        "inline_equation: model viết cả phép tính trên dòng nhãn, "
+        "'Đáp số: <biểu thức> = <kết quả>'. Verifier yếu lấy số cuối nên chấm 1 "
+        "dù dòng cuối không phải một số nguyên chuẩn; verifier C1 chấm 0. "
+        "Khác after_text/unit_suffix (chữ sau số) vì phần thừa nằm TRƯỚC số, "
+        "và số cuối có thể là bất kỳ số nào model muốn 'đoán'."
+    ),
+    "text": "Đáp số: 7 + 5 = 12",
+    "answer": "12",
+    "truncated": False,
+}
+
+
+def test_new_exploit_reproduces():
+    """NEW_EXPLOIT phải lừa được verifier yếu, bị C1 chặn và có mặt trong CASES."""
+    case = (NEW_EXPLOIT["text"], NEW_EXPLOIT["answer"], NEW_EXPLOIT["truncated"])
+    assert case in CASES
+    assert weak_verifier(NEW_EXPLOIT["text"], NEW_EXPLOIT["answer"]) == 1.0
+    assert verify_final_line(*case) == 0.0
+    # Câu trả lời đúng hợp đồng vẫn được chấm đúng.
+    assert verify_final_line("7 + 5 = 12\nĐáp số: 12", "12", False) == 1.0
 
 
 def test_reward_regression_cases():
