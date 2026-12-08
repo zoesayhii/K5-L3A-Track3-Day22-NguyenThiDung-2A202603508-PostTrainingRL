@@ -1,0 +1,1 @@
+{"gpu": "chưa kiểm trên laptop, chạy python -m gpu.preflight trên Colab hoặc Kaggle", "issues": [], "ok": true, "python": "3.12.2", "source": "own", "versions": {"PyYAML": "6.0.3", "pytest": "8.4.2"}}
