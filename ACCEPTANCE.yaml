@@ -9,8 +9,8 @@
 # max_family_drop_pass_at_1: mức giảm pass@1 lớn nhất cho phép ở mỗi họ bài so với Base, trong [0, 1].
 #   Ví dụ 0.05: không họ bài nào được giảm quá 5 điểm phần trăm.
 # Số thập phân dùng dấu chấm.
-min_delta_pass_at_1: null
-min_ci_lower_pass_at_1: null
-min_delta_pass_at_4: null
-min_format_rate: null
-max_family_drop_pass_at_1: null
+min_delta_pass_at_1: 0.05
+min_ci_lower_pass_at_1: 0.0
+min_delta_pass_at_4: 0.0
+min_format_rate: 0.95
+max_family_drop_pass_at_1: 0.05
